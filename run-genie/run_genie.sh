@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
 
 export ND_PRODUCTION_CONTAINER=${ND_PRODUCTION_CONTAINER:-mjkramer/sim2x2:genie_edep.3_04_00.20230912}
+export ND_PRODUCTION_SPACK_ENVIRONMENT=${ND_PRODUCTION_SPACK_ENVIRONMENT:-dunesw-10_23_00d01-justin-01_06_05-prototype}
+export ND_PRODUCTION_SPACK_VERSION=${ND_PRODUCTION_SPACK_VERSION:-v1.2.2}
 
 source ../util/reload_in_container.inc.sh
 source ../util/init.inc.sh
 
-if [[ "$ND_PRODUCTION_CONTAINER" == "fermilab/fnal-wn-el9:9.7"
-    || "$ND_PRODUCTION_CONTAINER" == "fnal-wn-el9_9.7.sif" ]]; then
-    source /cvmfs/dune.opensciencegrid.org/spack/v1.1.1/share/spack/setup-env.sh
+if [[ "$ND_PRODUCTION_CONTAINER" == *"fnal-wn-el9"* ]]; then
+    source /cvmfs/dune.opensciencegrid.org/spack/"${ND_PRODUCTION_SPACK_VERSION}"/share/spack/setup-env.sh
+
     if [[ -n "$ND_PRODUCTION_SPACK_USER_CACHE_PATH" ]]; then
-        export SPACK_USER_CACHE_PATH=$ND_PRODUCTION_SPACK_USER_CACHE_PATH
+        export SPACK_USER_CACHE_PATH="$ND_PRODUCTION_SPACK_USER_CACHE_PATH"
     fi
-    spack load genie/mel32va
-    spack load dk2nugenie/lwjy7ey
-    spack load dk2nudata/jtrxl2a
+
+    spack env activate "${ND_PRODUCTION_SPACK_ENVIRONMENT}"
 fi
 
 dk2nuAll=("$ND_PRODUCTION_DK2NU_DIR"/*.dk2nu*)
