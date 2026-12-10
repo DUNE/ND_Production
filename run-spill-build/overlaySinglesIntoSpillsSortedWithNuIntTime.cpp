@@ -228,7 +228,7 @@ void overlaySinglesIntoSpillsSortedWithNuIntTime(
     if(spillPOT <= (double)n_int_max) is_n_int_mode = true;
   }
   gRooTracker genie_evts_A_data(genie_evts_A);
-
+  
   // get input sampleB-nu GHEP and EDEPSIM (with edep and genie trees) files
   TChain* ghep_evts_B = new TChain("gtree");
   TChain* edep_evts_B = new TChain("EDepSimEvents");
