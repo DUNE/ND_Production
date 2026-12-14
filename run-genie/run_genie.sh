@@ -69,6 +69,9 @@ args_gevgen_fnal=( \
 [ -n "${ND_PRODUCTION_FID_CUT_STRING}" ] && args_gevgen_fnal+=( -F "$ND_PRODUCTION_FID_CUT_STRING" )
 [ -n "${ND_PRODUCTION_ZMIN}" ] && args_gevgen_fnal+=( -z "$ND_PRODUCTION_ZMIN" )
 [ -n "${ND_PRODUCTION_EVENT_GEN_LIST}" ] && args_gevgen_fnal+=( --event-generator-list "$ND_PRODUCTION_EVENT_GEN_LIST" )
+# Requires a gevgen_fnal built with run-genie/patches/gFNALExptEvGen_fluxswap.patch.
+# GFlavorMap syntax, e.g. the FD "nue" swap: "map 12:16 -12:-16 14:12 -14:-12"
+[ -n "${ND_PRODUCTION_FLUX_SWAP}" ] && args_gevgen_fnal+=( --flux-swap "$ND_PRODUCTION_FLUX_SWAP" )
 
 run gevgen_fnal "${args_gevgen_fnal[@]}"
 

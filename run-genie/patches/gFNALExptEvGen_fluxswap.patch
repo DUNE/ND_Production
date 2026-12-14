@@ -1,0 +1,81 @@
+--- a/src/Apps/gFNALExptEvGen.cxx	2026-12-14 14:16:10
++++ b/src/Apps/gFNALExptEvGen.cxx	2026-12-14 14:16:10
+@@ -332,6 +332,8 @@
+ #include "Tools/Flux/GFluxDriverFactory.h"
+ #include "Tools/Flux/GCylindTH1Flux.h"
+ #include "Tools/Flux/GFluxFileConfigI.h"
++#include "Tools/Flux/GFluxBlender.h"
++#include "Tools/Flux/GFlavorMap.h"
+ #include "Tools/Flux/GFluxExposureI.h"
+ 
+ //#include "Tools/Flux/GNuMIFlux.h"
+@@ -407,6 +409,7 @@
+ int             gOptNev;                       // number of events to generate
+ double          gOptPOT;                       // exposure (in POT)
+ string          gOptFidCut;                    // fiducial cut selection
++string          gOptFluxSwap = "";             // flavor mixer config (GFlavorMap syntax), empty = no mixing
+ int             gOptNScan = 0;                 // # of geometry scan rays
+ double          gOptZmin = -2.0e30;            // starting z position [ if abs() < 1e30 ]
+ string          gOptEvFilePrefix;              // event file prefix
+@@ -627,9 +630,26 @@
+   // *************************************************************************
+   // * Create/configure the event generation driver
+   // *************************************************************************
++  // Optionally wrap the flux driver so that neutrino flavors are remapped
++  // as they are thrown (emulating oscillations). The blender takes ownership
++  // of flux_driver; flux_driver is still used directly below for exposure and
++  // end-of-flux queries.
++  GFluxI * mcj_flux_driver = flux_driver;
++  genie::flux::GFluxBlender * flux_blender = 0;
++  if ( gOptFluxSwap != "" ) {
++    genie::flux::GFlavorMap * mixer = new genie::flux::GFlavorMap();
++    mixer->Config(gOptFluxSwap);
++    flux_blender = new genie::flux::GFluxBlender();
++    flux_blender->AdoptFluxGenerator(flux_driver);
++    flux_blender->AdoptFlavorMixer(mixer);
++    mixer->PrintConfig();
++    flux_blender->PrintConfig();
++    mcj_flux_driver = flux_blender;
++  }
++
+   GMCJDriver * mcj_driver = new GMCJDriver;
+   mcj_driver->SetEventGeneratorList(RunOpt::Instance()->EventGeneratorList());
+-  mcj_driver->UseFluxDriver(flux_driver);
++  mcj_driver->UseFluxDriver(mcj_flux_driver);
+   mcj_driver->UseGeomAnalyzer(geom_driver);
+   if ( ( gOptExtMaxPlXml != "" ) && ! gOptWriteMaxPlXml ) {
+     mcj_driver->UseMaxPathLengths(gOptExtMaxPlXml);
+@@ -849,7 +869,8 @@
+ 
+   // Clean-up
+   delete geom_driver;
+-  delete flux_driver;
++  if ( flux_blender ) delete flux_blender; // also deletes flux_driver
++  else                delete flux_driver;
+   delete mcj_driver;
+   // this list should only be histograms that have (for some reason)
+   // not been handed over to the GCylindTH1Flux driver.
+@@ -1119,6 +1140,15 @@
+     exit(1);
+   }
+ 
++  // flavor swap/mixing of the flux neutrinos
++  if ( parser.OptionExists("flux-swap") ) {
++    gOptFluxSwap = parser.ArgAsString("flux-swap");
++    LOG("gevgen_fnal", pNOTICE)
++      << "Flux flavor mixing requested: \"" << gOptFluxSwap << "\"";
++  } else {
++    gOptFluxSwap = "";
++  }
++
+   // number of events to generate
+   if( parser.OptionExists('n') ) {
+     LOG("gevgen_fnal", pDEBUG)
+@@ -1300,6 +1330,7 @@
+    << "\n            [-F fid_cut_string] [-S nrays_scan]"
+    << "\n            [-z zmin_start]"
+    << "\n            [--seed random_number_seed]"
++   << "\n            [--flux-swap \"map pdg1:pdg2 ...\"]"
+    << "\n             --cross-sections xml_file"
+    << RunOpt::RunOptSyntaxString(true)
+    << "\n"
