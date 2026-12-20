@@ -49,6 +49,11 @@ inDir=${ND_PRODUCTION_OUTDIR_BASE}/run-ndlar-flow/$ND_PRODUCTION_IN_NAME
 inName=$ND_PRODUCTION_IN_NAME.$globalIdx
 inFile=$(realpath $inDir/FLOW/$subDir/${inName}.FLOW.hdf5)
 
+if [[ ! -e "$inFile" ]]; then
+    echo "$inFile not found; bailing"
+    exit 1
+fi
+
 ptDstDir=$outDir/PT/$subDir
 ptName=${outName}.qlmatch2x2.pt
 ptFile=$ptDstDir/$ptName
