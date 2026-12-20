@@ -44,8 +44,9 @@ CLMATCH_REPO=${ND_PRODUCTION_CLMATCH_REPO:-"$ND_PRODUCTION_INSTALL_DIR/CLMatchin
 PY=${PY:-$(which python3)}
 VERSION=${ND_PRODUCTION_CLMATCH_VERSION:-v1.0}
 
-DEFAULT_DATA_FILE=/global/cfs/cdirs/dune/www/data/2x2/reflows/v10/flow/beam/july10_2024/nominal_hv/packet-0050018-2024_07_10_09_36_12_CDT.FLOW.hdf5
-inFile=${ND_PRODUCTION_CLMATCH_DATA_FILE:-$DEFAULT_DATA_FILE}
+inDir=${ND_PRODUCTION_OUTDIR_BASE}/run-ndlar-flow/$ND_PRODUCTION_IN_NAME
+fileName=$(echo "$outName" | sed "s/$ND_PRODUCTION_OUT_NAME/$ND_PRODUCTION_IN_NAME")
+inFile=$(realpath $inDir/FLOW/$subDir/${fileName}.FLOW.hdf5)
 
 if [[ ! -d "$CLMATCH_REPO" ]]; then
     echo "ERROR: CLMatching repo not found at $CLMATCH_REPO"
