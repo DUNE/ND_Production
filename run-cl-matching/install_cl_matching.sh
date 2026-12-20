@@ -53,7 +53,7 @@ cd "$installDir"
     # cudatoolkit?
     python -m venv clmatching.venv
     source clmatching.venv/bin/activate
-    pip install torch plotly
+    pip install torch plotly numpy h5py scipy scikit-learn
 )
 
 echo "--- Cloning clmatching-chain @ $V1_TAG (with submodules) ---"
