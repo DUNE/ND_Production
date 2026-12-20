@@ -35,8 +35,14 @@
 source ../util/reload_in_container.inc.sh
 source ../util/init.inc.sh
 
+# TODO: Apply to other versions of this script
+if [[ "$LMOD_SYSTEM_NAME" == "perlmutter" ]]; then
+    module load python/3.14-26.11.0
+    source "${ND_PRODUCTION_INSTALL_DIR}/clmatching.venv/bin/activate"
+fi
+
 CLMATCH_REPO=${ND_PRODUCTION_CLMATCH_REPO:-"$ND_PRODUCTION_INSTALL_DIR/CLMatching_AlphaRelease"}
-PY=${PY:-/global/common/software/nersc/pe/conda-envs/26.1.0/python-3.13/nersc-python/bin/python}
+PY=${PY:-$(which python3)}      # TODO (see above)
 VERSION=${ND_PRODUCTION_CLMATCH_VERSION:-v1.0}
 
 if [[ ! -d "$CLMATCH_REPO" ]]; then
@@ -48,6 +54,11 @@ fi
 inDir=${ND_PRODUCTION_OUTDIR_BASE}/run-ndlar-flow/$ND_PRODUCTION_IN_NAME
 inName=$ND_PRODUCTION_IN_NAME.$globalIdx
 inFile=$(realpath $inDir/FLOW/$subDir/${inName}.FLOW.hdf5)
+
+if [[ ! -e "$inFile" ]]; then
+    echo "$inFile not found; bailing"
+    exit 1
+fi
 
 ptDstDir=$outDir/PT/$subDir
 ptName=${outName}.qlmatch2x2.pt

@@ -35,8 +35,13 @@
 source ../util/reload_in_container.inc.sh
 source ../util/init.inc.sh
 
+if [[ "$LMOD_SYSTEM_NAME" == "perlmutter" ]]; then
+    module load python/3.14-26.11.0
+    source "${ND_PRODUCTION_INSTALL_DIR}/clmatching.venv/bin/activate"
+fi
+
 CLMATCH_REPO=${ND_PRODUCTION_CLMATCH_REPO:-"$ND_PRODUCTION_INSTALL_DIR/CLMatching_AlphaRelease"}
-PY=${PY:-/global/common/software/nersc/pe/conda-envs/26.1.0/python-3.13/nersc-python/bin/python}
+PY=${PY:-$(which python3)}
 VERSION=${ND_PRODUCTION_CLMATCH_VERSION:-v1.0}
 
 DEFAULT_DATA_FILE=/global/cfs/cdirs/dune/www/data/2x2/reflows/v10/flow/beam/july10_2024/nominal_hv/packet-0050018-2024_07_10_09_36_12_CDT.FLOW.hdf5

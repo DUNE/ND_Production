@@ -48,6 +48,14 @@ done
 mkdir -p "$installDir"
 cd "$installDir"
 
+(
+    module load python/3.14-26.11.0
+    # cudatoolkit?
+    python -m venv clmatching.venv
+    source clmatching.venv/bin/activate
+    pip install torch plotly numpy h5py scipy scikit-learn
+)
+
 echo "--- Cloning clmatching-chain @ $V1_TAG (with submodules) ---"
 git clone --recurse-submodules --branch "$V1_TAG" "$V1_URL" CLMatching_v1
 
