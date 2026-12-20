@@ -35,14 +35,13 @@
 source ../util/reload_in_container.inc.sh
 source ../util/init.inc.sh
 
-# TODO: Apply to other versions of this script
 if [[ "$LMOD_SYSTEM_NAME" == "perlmutter" ]]; then
     module load python/3.14-26.11.0
     source "${ND_PRODUCTION_INSTALL_DIR}/clmatching.venv/bin/activate"
 fi
 
 CLMATCH_REPO=${ND_PRODUCTION_CLMATCH_REPO:-"$ND_PRODUCTION_INSTALL_DIR/CLMatching_AlphaRelease"}
-PY=${PY:-$(which python3)}      # TODO (see above)
+PY=${PY:-$(which python3)}
 VERSION=${ND_PRODUCTION_CLMATCH_VERSION:-v1.0}
 
 if [[ ! -d "$CLMATCH_REPO" ]]; then
