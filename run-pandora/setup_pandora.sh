@@ -15,7 +15,7 @@ export ND_PRODUCTION_PANDORA_BASEDIR=${ND_PRODUCTION_DIR}/run-pandora
 export ND_PRODUCTION_PANDORA_INSTALL=${ND_PRODUCTION_PANDORA_BASEDIR}/install
 
 # Set the LArRecoND version, which will also set the other required Pandora packages
-export ND_PRODUCTION_PANDORA_LAR_RECO_ND_VERSION=v01-06-00
+export ND_PRODUCTION_PANDORA_LAR_RECO_ND_VERSION=v01-07-00
 
 # Relative path used by Pandora packages
 export MY_TEST_AREA=${ND_PRODUCTION_PANDORA_INSTALL}
