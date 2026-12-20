@@ -32,7 +32,7 @@ source ../util/init.inc.sh
 # pytorch env (Python 3.12) and needs to reach the python/3.13 module's user
 # site-packages (where plotly and other deps live). Force it back.
 if [[ "$LMOD_SYSTEM_NAME" == "perlmutter" ]]; then
-    module load python/3.13-26.8.0 2>/dev/null || true
+    module load python/3.13-26.11.0 2>/dev/null || true
 fi
 
 CLMATCH_V1=${ND_PRODUCTION_CLMATCH_V1_REPO:-"$ND_PRODUCTION_INSTALL_DIR/CLMatching_v1"}
