@@ -45,7 +45,7 @@ PY=${PY:-$(which python3)}
 VERSION=${ND_PRODUCTION_CLMATCH_VERSION:-v1.0}
 
 inDir=${ND_PRODUCTION_OUTDIR_BASE}/run-ndlar-flow/$ND_PRODUCTION_IN_NAME
-fileName=$(echo "$outName" | sed "s/$ND_PRODUCTION_OUT_NAME/$ND_PRODUCTION_IN_NAME")
+fileName=$(echo "$outName" | sed "s/$ND_PRODUCTION_OUT_NAME/$ND_PRODUCTION_IN_NAME/")
 inFile=$(realpath $inDir/FLOW/$subDir/${fileName}.FLOW.hdf5)
 
 if [[ ! -d "$CLMATCH_REPO" ]]; then
