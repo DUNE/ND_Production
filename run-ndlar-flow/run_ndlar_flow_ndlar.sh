@@ -21,6 +21,15 @@ inDir=${ND_PRODUCTION_OUTDIR_BASE}/run-larnd-sim/$ND_PRODUCTION_IN_NAME
 inName=$ND_PRODUCTION_IN_NAME.$globalIdx
 inFile=$(realpath $inDir/LARNDSIM/$subDir/${inName}.LARNDSIM.hdf5)
 
+if [[ ! -e "$inFile" ]]; then
+    inDir=$(echo "$inDir" | sed 's!larnd_v2/larnd_v2p1!g')
+    inName=$(echo "$inName" | sed 's!larnd_v2/larnd_v2p1!g')
+    inFile=$(echo "$inFile" | sed 's!larnd_v2/larnd_v2p1!g')
+    outDir=$(echo "$outDir" | sed 's!flow_v2/flow_v2p1!g')
+    tmpOutDir=$(echo "$tmpOutDir" | sed 's!flow_v2/flow_v2p1!g')
+    outName=$(echo "$outName" | sed 's!flow_v2/flow_v2p1!g')
+fi
+
 outFile=$tmpOutDir/${outName}.FLOW.hdf5
 rm -f "$outFile"
 
@@ -48,6 +57,18 @@ workflow9="yamls/$yamldir/workflows/charge/charge_light_assoc_mc.yaml"
 
 cd "$ND_PRODUCTION_INSTALL_DIR"/ndlar_flow
 
+tmp_yamldir="$(mktemp -d)"
+pedestals="/pscratch/sd/d/dunepro/mkramer/output/SPINE_train_ND_2610/run-larnd-sim/SPINE_train_ND_2610.larnd_v2_pedestals/PEDESTALS/$subDir/SPINE_train_ND_2610.larnd_v2_pedestals.$globalIdx.PEDESTALS.json"
+cp "yamls/ndlar_flow/reco/charge/CalibHitBuilderMC.yaml" "$tmp_yamldir"
+echo "  pedestal_file: '$pedestals'" >> "$tmp_yamldir/CalibHitBuilderMC.yaml"
+cp "yamls/ndlar_flow/workflows/charge/prompt_calibration_mc.yaml" "$tmp_yamldir"
+sed -i "s!yamls/ndlar_flow/reco/charge/CalibHitBuilderMC.yaml!$tmp_yamldir/CalibHitBuilderMC.yaml!" "$tmp_yamldir/prompt_calibration_mc.yaml"
+workflow4="$tmp_yamldir/prompt_calibration_mc.yaml"
+
+
+[[ -f "$pedestals.gz" ]] && gzip -d "$pedestals.gz"
+
+
 # Ensure that the second h5flow doesn't run if the first one crashes. This also
 # ensures that we properly report the failure to the production system.
 set -o errexit
@@ -64,3 +85,6 @@ fi
 
 mkdir -p "$outDir/FLOW/$subDir"
 mv "$outFile" "$outDir/FLOW/$subDir"
+
+gzip "$pedestals"
+rm -rf "$tmp_yamldir"

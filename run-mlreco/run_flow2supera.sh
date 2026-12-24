@@ -12,6 +12,15 @@ inName=${ND_PRODUCTION_IN_NAME}.${globalIdx}
 inFile=${ND_PRODUCTION_OUTDIR_BASE}/run-ndlar-flow/${ND_PRODUCTION_IN_NAME}/FLOW/${subDir}/${inName}.FLOW.hdf5
 config=$ND_PRODUCTION_FLOW2SUPERA_CONFIG
 
+if [[ ! -e "$inFile" ]]; then
+    inName=$(echo "$inName" | sed 's!flow_v2/flow_v2p1!g')
+    inFile=$(echo "$inFile" | sed 's!flow_v2/flow_v2p1!g')
+    outDir=$(echo "$outDir" | sed 's!flow2supera_v2/flow2supera_v2p1!g')
+    tmpOutDir=$(echo "$tmpOutDir" | sed 's!flow2supera_v2/flow2supera_v2p1!g')
+    outName=$(echo "$outName" | sed 's!flow2supera_v2/flow2supera_v2p1!g')
+    outFile=$(echo "$outFile" | sed 's!flow2supera_v2/flow2supera_v2p1!g')
+fi
+
 rm -f "$outFile"
 
 export OMP_NUM_THREADS=1

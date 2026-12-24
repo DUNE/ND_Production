@@ -39,31 +39,19 @@ run_logGpuMem() {
     run "$@"
 }
 
-if [[ -n "$ND_PRODUCTION_LARNDSIM_CONFIG" ]]; then
-    run_logGpuMem python3 larnd-sim/cli/simulate_pixels.py "$ND_PRODUCTION_LARNDSIM_CONFIG" \
-        --input_filename "$inFile" \
-        --output_filename "$outFile" \
-        --rand_seed "$seed" \
-        --compression "$compression"
-else
-    [ -z "$ND_PRODUCTION_LARNDSIM_DETECTOR_PROPERTIES" ] && export ND_PRODUCTION_LARNDSIM_DETECTOR_PROPERTIES="larnd-sim/larndsim/detector_properties/2x2.yaml"
-    [ -z "$ND_PRODUCTION_LARNDSIM_PIXEL_LAYOUT" ] && export ND_PRODUCTION_LARNDSIM_PIXEL_LAYOUT="larnd-sim/larndsim/pixel_layouts/multi_tile_layout-2.4.16.yaml"
-    [ -z "$ND_PRODUCTION_LARNDSIM_RESPONSE_FILE" ] && export ND_PRODUCTION_LARNDSIM_RESPONSE_FILE="larnd-sim/larndsim/bin/response_44.npy"
-    [ -z "$ND_PRODUCTION_LARNDSIM_LUT_FILENAME" ] && export ND_PRODUCTION_LARNDSIM_LUT_FILENAME="/global/cfs/cdirs/dune/www/data/2x2/simulation/larndsim_data/light_LUT_M123_v1/lightLUT_M123.npz"
-    [ -z "$ND_PRODUCTION_LARNDSIM_LIGHT_DET_NOISE_FILENAME" ] && export ND_PRODUCTION_LARNDSIM_LIGHT_DET_NOISE_FILENAME="larnd-sim/larndsim/bin/light_noise_2x2_4mod_July2023.npy"
-    [ -z "$ND_PRODUCTION_LARNDSIM_SIMULATION_PROPERTIES" ] && export ND_PRODUCTION_LARNDSIM_SIMULATION_PROPERTIES="larnd-sim/larndsim/simulation_properties/2x2_NuMI_sim.yaml"
+run_logGpuMem python3 larnd-sim/cli/recover_pedestals.py \
+    "$inFile" \
+    "$outFile" \
+    "$ND_PRODUCTION_LARNDSIM_CONFIG" \
+    "$seed"
 
-    run_logGpuMem python3 larnd-sim/cli/simulate_pixels.py --input_filename "$inFile" \
-        --output_filename "$outFile" \
-        --detector_properties "$ND_PRODUCTION_LARNDSIM_DETECTOR_PROPERTIES" \
-        --pixel_layout "$ND_PRODUCTION_LARNDSIM_PIXEL_LAYOUT" \
-        --response_file "$ND_PRODUCTION_LARNDSIM_RESPONSE_FILE" \
-        --light_lut_filename  "$ND_PRODUCTION_LARNDSIM_LUT_FILENAME" \
-        --light_det_noise_filename "$ND_PRODUCTION_LARNDSIM_LIGHT_DET_NOISE_FILENAME" \
-        --rand_seed "$seed" \
-        --simulation_properties "$ND_PRODUCTION_LARNDSIM_SIMULATION_PROPERTIES" \
-        --compression "$compression"
-fi
+npz_prefix="$tmpOutDir/$outName.LARNDSIM"
+tmp_json="$tmpOutDir/$outName.PEDESTALS.json"
 
-mkdir -p "$outDir/LARNDSIM/$subDir"
-mv "$outFile" "$outDir/LARNDSIM/$subDir"
+python3 npz_to_json.py "$npz_prefix" "$tmp_json"
+
+gzip "$tmp_json"
+mkdir -p "$outDir/PEDESTALS/$subDir"
+mv "$tmp_json.gz" "$outDir/PEDESTALS/$subDir"
+
+rm -rf "${tmpOutDir}/${outName}.*"
