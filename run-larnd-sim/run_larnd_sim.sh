@@ -63,3 +63,5 @@ mkdir -p "$outDir/PEDESTALS/$subDir"
 mv "$tmp_json.gz" "$outDir/PEDESTALS/$subDir"
 
 rm -rf "${tmpOutDir}/${outName}.*"
+
+echo "Wrote $outDir/PEDESTALS/$subDir/$(basename "$tmp_json").gz"

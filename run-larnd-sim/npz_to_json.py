@@ -25,7 +25,7 @@ def pedestals_npz_to_json(npz_prefix, out_path):
     result = {}
     for imod in tqdm(range(35)):
         npz_file = f'{npz_prefix}.{imod}.npz'
-        print(f'Reading pedestals from {npz_file}')
+        # print(f'Reading pedestals from {npz_file}')
         with np.load(npz_file) as f:
             pixelids, pedestals = f['keys'][:], f['values'][:]
         for pixel_id, pedestal in zip(pixelids, pedestals):
