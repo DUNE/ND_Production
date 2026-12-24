@@ -84,10 +84,10 @@ def main(timing_directory, production_step, sample_type, out_dir, remove_fail_on
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--timing_directory', default=None, required=True, type=str, help='''string corresponding to the directory path containing subdirecties with .time files to be analysed.''')
+    parser.add_argument('--timing_directory', default=None, required=True, type=str, help='''string corresponding to the directory path containing subdirectories with .time files to be analysed.''')
     parser.add_argument('--production_step', default='edep', choices=['genie', 'edep', 'hadd', 'spill', 'convert2h5', 'larndsim', 'flow', 'tmsreco', 'flow2supera', 'mlreco_inference', 'mlreco_analysis', 'mlreco_spine', 'cafmaker'], type=str, help='''string corresponding to the directory path containing .time files to be analysed.''')
     parser.add_argument('--sample_type', default='spill', choices=['fiducial', 'rock', 'spill'], type=str, help='''string corresponding to the sample type. For output naming purposes only.''')
     parser.add_argument('--out_dir', default="", required=True, type=str, help='''string corresponding to the directory path to write output pdf.''')
-    parser.add_argument('--remove_fail_on_startup', default=True, type=bool, help='''dont show processes which fail in the first 1 minute.''')
+    parser.add_argument('--remove_fail_on_startup', default=True, type=bool, help='''don't show processes which fail in the first 1 minute.''')
     args = parser.parse_args()
     main(**vars(args))

@@ -11,13 +11,13 @@ import os
 
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--ignore-jsons", required=False, action='store_true', help="Dont copy corresponding jsons.")
+parser.add_argument("--ignore-jsons", required=False, action='store_true', help="Don't copy corresponding jsons.")
 parser.add_argument("--destination-base", default="root://fndca1.fnal.gov/pnfs/fnal.gov/usr/dune/scratch/dunepro/dropbox/neardet", help="Base directory that files will be sent to.")
-parser.add_argument("--dry-run", required=False, action='store_true', help="Utilise --dry-run in gfal-copy commands - dont make directories.")
+parser.add_argument("--dry-run", required=False, action='store_true', help="Utilise --dry-run in gfal-copy commands - don't make directories.")
 parser.add_argument("--extensions", required=False, type=str, nargs='*', help="Specify file extensions that should be copied. Not specifying will copy everything.")
 parser.add_argument("--extensions-ignore", required=False, type=str, nargs='*', help="Specify file extensions that should be ignored. Not specifying will copy everything.")
-parser.add_argument("--maintain-structure-below", required=False, help="Directories of destination-base that will not appear in destionation directory structure.")
-parser.add_argument("--print-only", required=False, action='store_true', help="Only print the gfal-cp command, dont execute.")
+parser.add_argument("--maintain-structure-below", required=False, help="Directories of destination-base that will not appear in destination directory structure.")
+parser.add_argument("--print-only", required=False, action='store_true', help="Only print the gfal-cp command, don't execute.")
 parser.add_argument("--source-base", required=True, help="Base directory below which all files will be sent to destination-base.")
 parser.add_argument("--timeout", type=int, default=86400, help="Set timeout for gfal-copy (seconds).")
 
@@ -46,7 +46,7 @@ for base, _, files in os.walk(args.source_base):
 
         index_candidates = [ splt for splt in file.split(".") if splt.isdigit() ]
         if not len(index_candidates) == 1:
-            raise Exception("Cant find a index for following file and dont know how to handle that, bailing!\n"+file)
+            raise Exception("Can't find an index for the following file and don't know how to handle that, bailing!\n"+file)
         # We want O (100) files in each /pnfs directory.
         group_index = index_candidates[0][:-2]
         group_directory = group_index.ljust(len(index_candidates[0]), "0")
@@ -61,7 +61,7 @@ for base, _, files in os.walk(args.source_base):
         this_json_source = os.path.splitext(transfer_pairs[-1][0])[0] + ".json"
         this_json_dest = os.path.splitext(transfer_pairs[-1][1])[0] + ".json"
         if not os.path.isfile(this_json_source): 
-            raise Exception("Cant find a json for the following file, this will cause issues later, bailing!\n"+file)
+            raise Exception("Can't find a json for the following file, this will cause issues later, bailing!\n"+file)
 
         transfer_pairs.append([this_json_source, this_json_dest])
 

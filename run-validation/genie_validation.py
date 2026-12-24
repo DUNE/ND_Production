@@ -20,7 +20,7 @@ def main(sim_file):
     print('------------------------------------------------\n')
 
     output_pdf_name = sim_file.split('.hdf5')[0]+'_validations.pdf'
-    # temperarily, put output in this directory, not the same as the
+    # temporarily, put output in this directory, not the same as the
     # simulation file itself
     output_pdf_name = output_pdf_name.split('/')[-1] # !!
     with PdfPages(output_pdf_name) as output:

@@ -51,7 +51,7 @@ def main():
     ap.add_argument('--cfg-file', required=True)
     ap.add_argument('--file-id', required=True, type=int)
     ap.add_argument('--hadd-factor', required=False, default=10, type=int)
-    ap.add_argument('--extra-lines', required=False, type=str, help="A semi-colon seperated list of arbitrary extra line to be appended to the fhicl.")
+    ap.add_argument('--extra-lines', required=False, type=str, help="A semi-colon separated list of arbitrary extra lines to be appended to the fhicl.")
     ap.add_argument('--index-offset', required=False, default=0, type=int)
     ap.add_argument('--reuse-rock', action='store_true', help="Was rock reuse switched on in the spill building step?")
     args = ap.parse_args()
