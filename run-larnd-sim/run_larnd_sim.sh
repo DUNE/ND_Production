@@ -10,6 +10,14 @@ if [[ ( (-z "$ND_PRODUCTION_RUNTIME") || ("$ND_PRODUCTION_RUNTIME" == "NONE") )
     source "$ND_PRODUCTION_INSTALL_DIR/larnd.venv/bin/activate"
 fi
 
+larndfile1="/pscratch/sd/d/dunepro/mkramer/output/SPINE_train_ND_2610/run-larnd-sim/SPINE_train_ND_2610.larnd_v2/LARNDSIM/$subDir/SPINE_train_ND_2610.larnd_v2.$globalIdx.LARNDSIM.hdf5"
+larndfile2="/pscratch/sd/d/dunepro/mkramer/output/SPINE_train_ND_2610/run-larnd-sim/SPINE_train_ND_2610.larnd_v2p1/LARNDSIM/$subDir/SPINE_train_ND_2610.larnd_v2p1.$globalIdx.LARNDSIM.hdf5"
+
+if [[ ! -e "$larndfile1" && ! -e "$larndfile2" ]]; then
+    echo "Could not find either $larndfile1 or $larndfile2. Bye."
+    exit 1
+fi
+
 inDir=${ND_PRODUCTION_OUTDIR_BASE}/run-convert2h5/$ND_PRODUCTION_CONVERT2H5_NAME
 inName=$ND_PRODUCTION_CONVERT2H5_NAME.$globalIdx
 inFile=$(realpath $inDir/EDEPSIM_H5/$subDir/${inName}.EDEPSIM.hdf5)
