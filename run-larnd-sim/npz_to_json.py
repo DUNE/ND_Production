@@ -39,7 +39,7 @@ def main():
     args = ap.parse_args()
 
     load_pixel_map()
-    pedestals_npz_to_json(npz_prefix, out_path)
+    pedestals_npz_to_json(args.npz_prefix, args.out_path)
 
 
 if __name__ == '__main__':
