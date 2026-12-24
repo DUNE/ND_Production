@@ -3,6 +3,7 @@
 import argparse
 import json
 
+import numpy as np
 from tqdm import tqdm
 
 
@@ -23,13 +24,16 @@ def pedestals_npz_to_json(npz_prefix, out_path):
     """
     result = {}
     for imod in tqdm(range(35)):
-        with np.load(f'{npz_prefix}.{imod}.npz') as f:
+        npz_file = f'{npz_prefix}.{imod}.npz'
+        print(f'Reading pedestals from {npz_file}')
+        with np.load(npz_file) as f:
             pixelids, pedestals = f['keys'][:], f['values'][:]
         for pixel_id, pedestal in zip(pixelids, pedestals):
             unique_id = PIXELID_TO_UNIQUEID[int(pixel_id)]
             result[unique_id] = {'pedestal_mv': pedestal}
     with open(out_path, "w") as f:
         json.dump(result, f, indent=2)
+    print(f'Wrote pedestals to {out_path}')
 
 
 def main():
