@@ -22,12 +22,12 @@ inName=$ND_PRODUCTION_IN_NAME.$globalIdx
 inFile=$(realpath $inDir/LARNDSIM/$subDir/${inName}.LARNDSIM.hdf5)
 
 if [[ ! -e "$inFile" ]]; then
-    inDir=$(echo "$inDir" | sed 's!larnd_v2/larnd_v2p1!g')
-    inName=$(echo "$inName" | sed 's!larnd_v2/larnd_v2p1!g')
-    inFile=$(echo "$inFile" | sed 's!larnd_v2/larnd_v2p1!g')
-    outDir=$(echo "$outDir" | sed 's!flow_v2/flow_v2p1!g')
-    tmpOutDir=$(echo "$tmpOutDir" | sed 's!flow_v2/flow_v2p1!g')
-    outName=$(echo "$outName" | sed 's!flow_v2/flow_v2p1!g')
+    inDir=$(echo "$inDir" | sed 's/larnd_v2/larnd_v2p1/g')
+    inName=$(echo "$inName" | sed 's/larnd_v2/larnd_v2p1/g')
+    inFile=$(echo "$inFile" | sed 's/larnd_v2/larnd_v2p1/g')
+    outDir=$(echo "$outDir" | sed 's/flow_v2/flow_v2p1/g')
+    tmpOutDir=$(echo "$tmpOutDir" | sed 's/flow_v2/flow_v2p1/g')
+    outName=$(echo "$outName" | sed 's/flow_v2/flow_v2p1/g')
 fi
 
 outFile=$tmpOutDir/${outName}.FLOW.hdf5
