@@ -28,6 +28,8 @@ if [[ ! -e "$inFile" ]]; then
     outDir=$(echo "$outDir" | sed 's/flow_v2/flow_v2p1/g')
     tmpOutDir=$(echo "$tmpOutDir" | sed 's/flow_v2/flow_v2p1/g')
     outName=$(echo "$outName" | sed 's/flow_v2/flow_v2p1/g')
+
+    mkdir -p "$tmpOutDir"
 fi
 
 outFile=$tmpOutDir/${outName}.FLOW.hdf5

@@ -19,6 +19,8 @@ if [[ ! -e "$inFile" ]]; then
     tmpOutDir=$(echo "$tmpOutDir" | sed 's/flow2supera_v2/flow2supera_v2p1/g')
     outName=$(echo "$outName" | sed 's/flow2supera_v2/flow2supera_v2p1/g')
     outFile=$(echo "$outFile" | sed 's/flow2supera_v2/flow2supera_v2p1/g')
+
+    mkdir -p "$tmpOutDir"
 fi
 
 rm -f "$outFile"
