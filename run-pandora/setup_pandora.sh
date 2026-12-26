@@ -44,7 +44,7 @@ fi
 
 # Set LArRecoND input data format: SP (SpacePoint data) or SPMC (SpacePoint MC).
 # Running with cheated or partially cheated workflows requires the SPMC format for the MC truth info
-export ND_PRODUCTION_PANDORA_INPUT_FORMAT=SPMC
+export ND_PRODUCTION_PANDORA_INPUT_FORMAT=${ND_PRODUCTION_PANDORA_INPUT_FORMAT:-SPMC}
 
 # Set LArRecoND Pandora workflow settings xml files for the reconstruction & outerface (track/shower PID).
 # Default setting is for 3D slicing & neutrino reco with rock muon tagging without cheating, with the CRRemHitsSliceNu reco option
