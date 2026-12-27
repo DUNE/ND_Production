@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
 
+# Some environments enable the "errexit" and "pipefail" option which can make
+# this script crash. So we explicitly disable them here. They are later enabled
+# at the end of this script.
+set +o errexit
+set +o pipefail
+
 source "$(dirname "${BASH_SOURCE[0]}")/prelude.inc.sh"
 
 # NOTE: We assume that this script is "sourced" from e.g.
