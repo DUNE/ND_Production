@@ -49,11 +49,21 @@ std::string getPath(std::string const& base_outdir, std::string const& step, std
   return path;
 }
 
-std::vector<std::string> getGHEPfiles(std::string const& base_outdir,  std::string const& ghep_fname, int const& hadd_factor,  int file_id) {
-  std::vector<std::string> ghep_files;
+// Returns (ghep_id, path) pairs. A missing GHEP file is skipped with a warning:
+// run-hadd skips the matching EDEPSIM file too, so no event will reference it.
+// The ghep_id is kept explicitly so that the RunId -> GHEP offset mapping stays aligned.
+std::vector<std::pair<int, std::string>> getGHEPfiles(std::string const& base_outdir,  std::string const& ghep_fname, int const& hadd_factor,  int file_id) {
+  std::vector<std::pair<int, std::string>> ghep_files;
   for (int ghep_id = file_id * hadd_factor; ghep_id < (file_id + 1) * hadd_factor; ++ghep_id) {
-    std::string path = getPath(base_outdir, "run-genie", ghep_fname, "GHEP", "root", ghep_id);
-    ghep_files.push_back(path);
+    try {
+      ghep_files.emplace_back(ghep_id, getPath(base_outdir, "run-genie", ghep_fname, "GHEP", "root", ghep_id));
+    } catch (const std::runtime_error& e) {
+      std::cerr << "[WARNING] GHEP file " << ghep_id << " missing, skipping it "
+                << "(the matching EDEPSIM should have been skipped by hadd too)" << std::endl;
+    }
+  }
+  if (ghep_files.empty()) {
+    throw std::runtime_error("No GHEP file found for hadd file " + std::to_string(file_id));
   }
   return ghep_files;
 }
@@ -210,20 +220,16 @@ void overlaySinglesIntoSpillsSortedWithNuIntTime(
   TChain* ghep_evts_A = new TChain("gtree");
   TChain* edep_evts_A = new TChain("EDepSimEvents");
   TChain* genie_evts_A = new TChain("DetSimPassThru/gRooTracker");
-  // this is the FIRST run_id of the edepsim file, within the for_each we loop over it
-  // to get all the run_ids belonging to the input file
-  int run_id_A = spillFileId * hadd_factor;    
   int total_ghepOffset_A = 0;
   std::map<int, int> runId_ghepOffset_A;
   if(inFileAPOT > 0.) {
     auto ghepFilesA = getGHEPfiles(prodBaseDir.c_str(), ghepNameA.c_str(), hadd_factor, spillFileId);
     edep_evts_A->Add(inFileNameA.c_str());
     genie_evts_A->Add(inFileNameA.c_str());
-    std::for_each(ghepFilesA.begin(), ghepFilesA.end(), [&](std::string const& fname){
+    for (auto const& [ghep_id, fname] : ghepFilesA) {
       ghep_evts_A->Add(fname.c_str());
-      getGHEPoffsets(fname, runId_ghepOffset_A, run_id_A, total_ghepOffset_A);
-      ++run_id_A;
-    });
+      getGHEPoffsets(fname, runId_ghepOffset_A, ghep_id, total_ghepOffset_A);
+    }
     have_nu_sampleA = true;
     if(spillPOT <= (double)n_int_max) is_n_int_mode = true;
   }
@@ -249,15 +255,13 @@ void overlaySinglesIntoSpillsSortedWithNuIntTime(
       fscanf(pipe.get(), "%d", &n_hadd_sampleB_files);
       sampleBFileId = spillFileId % n_hadd_sampleB_files;
     }
-    int run_id_B = sampleBFileId * hadd_factor;
     auto ghepFilesB = getGHEPfiles(prodBaseDir.c_str(), ghepNameB.c_str(), hadd_factor, sampleBFileId);
     edep_evts_B->Add(inFileNameB.c_str());
     genie_evts_B->Add(inFileNameB.c_str());
-    std::for_each(ghepFilesB.begin(), ghepFilesB.end(), [&](std::string const& fname){
+    for (auto const& [ghep_id, fname] : ghepFilesB) {
       ghep_evts_B->Add(fname.c_str());
-      getGHEPoffsets(fname, runId_ghepOffset_B, run_id_B, total_ghepOffset_B, sampleB_offset);
-      ++run_id_B;
-    });
+      getGHEPoffsets(fname, runId_ghepOffset_B, ghep_id, total_ghepOffset_B, sampleB_offset);
+    }
     have_nu_sampleB = true;
   }
   gRooTracker genie_evts_B_data(genie_evts_B);
@@ -403,7 +407,11 @@ void overlaySinglesIntoSpillsSortedWithNuIntTime(
 
       const auto& runId_ghepOffset = is_sampleA ? runId_ghepOffset_A : runId_ghepOffset_B;
 
-      auto ghep_entry = runId_ghepOffset.at(edep_evt->RunId) + edep_evt->EventId;
+      auto ghep_it = runId_ghepOffset.find(edep_evt->RunId);
+      if (ghep_it == runId_ghepOffset.end()) {
+        throw std::runtime_error("No GHEP file found for RunId " + std::to_string(edep_evt->RunId));
+      }
+      auto ghep_entry = ghep_it->second + edep_evt->EventId;
       ghep_chain->GetEntry(ghep_entry);
 
       gRooTracker& genie_evt = is_sampleA ? genie_evts_A_data : genie_evts_B_data;
